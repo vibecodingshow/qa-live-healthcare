@@ -14,6 +14,14 @@
           <MessageOutlined />
           问诊
         </a-menu-item>
+        <a-menu-item key="appointment" @click="navigateTo('/appointment')">
+          <CalendarOutlined />
+          预约挂号
+        </a-menu-item>
+        <a-menu-item key="my-appointments" @click="navigateTo('/appointments')">
+          <SolutionOutlined />
+          我的预约
+        </a-menu-item>
         <a-menu-item key="doctors" @click="navigateTo('/doctors')">
           <TeamOutlined />
           医生
@@ -34,7 +42,15 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { HomeOutlined, MessageOutlined, TeamOutlined, InfoCircleOutlined, UserOutlined } from '@ant-design/icons-vue';
+import {
+  HomeOutlined,
+  MessageOutlined,
+  CalendarOutlined,
+  SolutionOutlined,
+  TeamOutlined,
+  InfoCircleOutlined,
+  UserOutlined
+} from '@ant-design/icons-vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -45,6 +61,10 @@ watch(() => route.path, (newPath) => {
     selectedKeys.value = ['home'];
   } else if (newPath.startsWith('/consultation')) {
     selectedKeys.value = ['consultation'];
+  } else if (newPath.startsWith('/appointments')) {
+    selectedKeys.value = ['my-appointments'];
+  } else if (newPath.startsWith('/appointment')) {
+    selectedKeys.value = ['appointment'];
   } else if (newPath.startsWith('/doctors')) {
     selectedKeys.value = ['doctors'];
   } else if (newPath.startsWith('/about')) {
@@ -116,5 +136,26 @@ const navigateTo = (path: string) => {
 .login-btn:hover {
   background: #73d13d;
   border-color: #73d13d;
+}
+
+@media (max-width: 768px) {
+  .header-content {
+    padding: 0 12px;
+  }
+
+  .logo span {
+    font-size: 16px;
+  }
+
+  .nav-menu {
+    margin: 0 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .login-btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
 }
 </style>

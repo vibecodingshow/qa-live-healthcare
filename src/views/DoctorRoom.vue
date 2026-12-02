@@ -87,6 +87,55 @@
         </a-collapse>
         <a-empty v-else description="暂无已解答问题" />
       </div>
+
+      <div class="appointments-section">
+        <h2>预约管理 ({{ myAppointments.length }})</h2>
+        <a-empty v-if="myAppointments.length === 0" description="暂无预约记录" />
+        <div v-else class="appointment-list">
+          <div
+            v-for="appointment in myAppointments"
+            :key="appointment.id"
+            class="appointment-card-item"
+          >
+            <div class="appointment-header">
+              <span class="patient-name">{{ appointment.patientName }}</span>
+              <a-tag :color="statusColors[appointment.status]">
+                {{ statusLabels[appointment.status] }}
+              </a-tag>
+            </div>
+            <div class="appointment-meta">
+              就诊: {{ appointment.date }} {{ appointment.timeSlot }}
+            </div>
+            <p class="appointment-reason">{{ appointment.reason }}</p>
+            <div class="appointment-action-buttons">
+              <a-button
+                v-if="canConfirm(appointment)"
+                type="primary"
+                :loading="appointmentSubmitting && processingId === appointment.id"
+                @click="handleAppointmentAction(appointment.id, 'confirm')"
+              >
+                确认
+              </a-button>
+              <a-button
+                v-if="canComplete(appointment)"
+                type="primary"
+                :loading="appointmentSubmitting && processingId === appointment.id"
+                @click="handleAppointmentAction(appointment.id, 'complete')"
+              >
+                完成
+              </a-button>
+              <a-button
+                v-if="canCancel(appointment)"
+                danger
+                :loading="appointmentSubmitting && processingId === appointment.id"
+                @click="handleAppointmentAction(appointment.id, 'cancel')"
+              >
+                取消
+              </a-button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <a-modal
@@ -116,7 +165,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { message } from 'ant-design-vue';
+import { message, Modal } from 'ant-design-vue';
 import dayjs from 'dayjs';
 import {
   CopyOutlined,
@@ -126,7 +175,7 @@ import {
   EditOutlined,
   CheckOutlined
 } from '@ant-design/icons-vue';
-import { store, Question } from '../store';
+import { store, Question, Appointment, AppointmentStatus } from '../store';
 
 const route = useRoute();
 const router = useRouter();
@@ -147,10 +196,55 @@ const answeredQuestions = computed(() =>
     : []
 );
 
+const myAppointments = computed(() => {
+  if (!currentDoctor.value) {
+    return [];
+  }
+  return store
+    .getAppointmentsByDoctor(currentDoctor.value.id)
+    .slice()
+    .sort((a, b) => a.date.localeCompare(b.date) || a.timeSlot.localeCompare(b.timeSlot));
+});
+
+type AppointmentAction = 'confirm' | 'complete' | 'cancel';
+
+const statusLabels: Record<AppointmentStatus, string> = {
+  pending: '待确认',
+  confirmed: '已确认',
+  completed: '已完成',
+  cancelled: '已取消',
+};
+
+const statusColors: Record<AppointmentStatus, string> = {
+  pending: 'orange',
+  confirmed: 'blue',
+  completed: 'green',
+  cancelled: 'default',
+};
+
+const actionLabels: Record<AppointmentAction, string> = {
+  confirm: '确认',
+  complete: '完成',
+  cancel: '取消',
+};
+
+const successMessages: Record<AppointmentAction, string> = {
+  confirm: '预约已确认',
+  complete: '预约已完成',
+  cancel: '预约已取消',
+};
+
+const canConfirm = (appointment: Appointment) => appointment.status === 'pending';
+const canComplete = (appointment: Appointment) => appointment.status === 'confirmed';
+const canCancel = (appointment: Appointment) =>
+  appointment.status === 'pending' || appointment.status === 'confirmed';
+
 const answerModalVisible = ref(false);
 const selectedQuestion = ref<Question | null>(null);
 const answerText = ref('');
 const submitting = ref(false);
+const appointmentSubmitting = ref(false);
+const processingId = ref<string | null>(null);
 
 onMounted(() => {
   if (!currentDoctor.value || currentDoctor.value.username !== username) {
@@ -211,6 +305,49 @@ const submitAnswer = () => {
 const markAsAnswered = (questionId: string) => {
   store.markQuestionAsAnswered(questionId);
   message.success('已标记为已解答');
+};
+
+const handleAppointmentAction = (id: string, action: AppointmentAction) => {
+  if (appointmentSubmitting.value) {
+    return;
+  }
+
+  Modal.confirm({
+    title: actionLabels[action],
+    content: `确定${actionLabels[action]}该预约吗？`,
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () =>
+      new Promise<void>(resolve => {
+        if (appointmentSubmitting.value) {
+          resolve();
+          return;
+        }
+        appointmentSubmitting.value = true;
+        processingId.value = id;
+
+        setTimeout(() => {
+          let success = false;
+          if (action === 'confirm') {
+            success = store.confirmAppointment(id);
+          } else if (action === 'complete') {
+            success = store.completeAppointment(id);
+          } else {
+            success = store.cancelAppointment(id);
+          }
+
+          if (success) {
+            message.success(successMessages[action]);
+          } else {
+            message.error('当前状态不允许该操作');
+          }
+
+          appointmentSubmitting.value = false;
+          processingId.value = null;
+          resolve();
+        }, 500);
+      }),
+  });
 };
 </script>
 
@@ -370,6 +507,62 @@ const markAsAnswered = (questionId: string) => {
   margin: 0;
 }
 
+.appointments-section {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.appointments-section h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 24px;
+}
+
+.appointment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.appointment-card-item {
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 16px;
+  background: #fafafa;
+}
+
+.appointment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.appointment-meta {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.appointment-reason {
+  color: #333;
+  line-height: 1.6;
+  word-break: break-all;
+  margin: 0 0 12px;
+}
+
+.appointment-action-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .modal-content .question-info {
   background: #f5f5f5;
   padding: 12px;
@@ -393,7 +586,8 @@ const markAsAnswered = (questionId: string) => {
     flex-direction: column;
   }
 
-  .question-actions {
+  .question-actions,
+  .appointment-action-buttons {
     flex-direction: column;
   }
 }

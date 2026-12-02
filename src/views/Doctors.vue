@@ -40,6 +40,13 @@
             >
               {{ doctor.isActive ? '进入诊室' : '暂未开放' }}
             </a-button>
+            <a-button
+              block
+              :disabled="!doctor.isActive"
+              @click="goToAppointment(doctor)"
+            >
+              预约挂号
+            </a-button>
           </div>
         </a-card>
       </div>
@@ -58,6 +65,10 @@ const allDoctors = computed(() => store.state.doctors);
 
 const goToConsultation = (doctor: Doctor) => {
   router.push(`/consultation/${doctor.username}`);
+};
+
+const goToAppointment = (doctor: Doctor) => {
+  router.push(`/appointment/${doctor.username}`);
 };
 </script>
 
@@ -159,6 +170,12 @@ const goToConsultation = (doctor: Doctor) => {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
+}
+
+.card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 @media (max-width: 768px) {

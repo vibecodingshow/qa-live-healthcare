@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
 import Home from '../views/Home.vue';
 import Consultation from '../views/Consultation.vue';
+import AppointmentBooking from '../views/AppointmentBooking.vue';
+import MyAppointments from '../views/MyAppointments.vue';
 import DoctorLogin from '../views/DoctorLogin.vue';
 import DoctorRoom from '../views/DoctorRoom.vue';
 import Doctors from '../views/Doctors.vue';
@@ -21,6 +23,21 @@ const routes: RouteRecordRaw[] = [
     path: '/consultation/:doctorUsername',
     name: 'ConsultationRoom',
     component: Consultation,
+  },
+  {
+    path: '/appointment',
+    name: 'Appointment',
+    component: AppointmentBooking,
+  },
+  {
+    path: '/appointment/:doctorUsername',
+    name: 'AppointmentRoom',
+    component: AppointmentBooking,
+  },
+  {
+    path: '/appointments',
+    name: 'MyAppointments',
+    component: MyAppointments,
   },
   {
     path: '/doctors',

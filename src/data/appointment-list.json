@@ -1,0 +1,67 @@
+[
+  {
+    "id": "apt001",
+    "patientId": "patient001",
+    "patientName": "赵明",
+    "doctorId": "doc001",
+    "doctorName": "张伟医生",
+    "date": "2026-12-05",
+    "timeSlot": "09:00",
+    "reason": "胸闷复查",
+    "status": "pending",
+    "createTime": "2026-12-02T08:30:00",
+    "cancelTime": null
+  },
+  {
+    "id": "apt002",
+    "patientId": "patient002",
+    "patientName": "孙丽",
+    "doctorId": "doc002",
+    "doctorName": "李娜医生",
+    "date": "2026-12-04",
+    "timeSlot": "09:30",
+    "reason": "儿童咳嗽复诊",
+    "status": "confirmed",
+    "createTime": "2026-12-01T10:00:00",
+    "cancelTime": null
+  },
+  {
+    "id": "apt003",
+    "patientId": "patient003",
+    "patientName": "周杰",
+    "doctorId": "doc003",
+    "doctorName": "王强医生",
+    "date": "2026-11-20",
+    "timeSlot": "14:00",
+    "reason": "脚踝扭伤复查",
+    "status": "completed",
+    "createTime": "2026-11-18T09:00:00",
+    "cancelTime": null
+  },
+  {
+    "id": "apt004",
+    "patientId": "patient004",
+    "patientName": "吴芳",
+    "doctorId": "doc005",
+    "doctorName": "陈杰医生",
+    "date": "2026-12-06",
+    "timeSlot": "10:00",
+    "reason": "胃痛咨询",
+    "status": "cancelled",
+    "createTime": "2026-12-01T11:00:00",
+    "cancelTime": "2026-12-01T12:00:00"
+  },
+  {
+    "id": "apt005",
+    "patientId": "patient005",
+    "patientName": "郑浩",
+    "doctorId": "doc001",
+    "doctorName": "张伟医生",
+    "date": "2026-12-07",
+    "timeSlot": "14:30",
+    "reason": "心律不齐复查",
+    "status": "confirmed",
+    "createTime": "2026-12-01T15:00:00",
+    "cancelTime": null
+  }
+]

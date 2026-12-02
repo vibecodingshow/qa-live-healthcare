@@ -96,7 +96,16 @@
             </div>
           </div>
           <div class="room-footer">
-            <a-button type="primary" block>进入诊室</a-button>
+            <a-button
+              type="primary"
+              block
+              @click.stop="navigateTo(`/consultation/${doctor.username}`)"
+            >
+              进入诊室
+            </a-button>
+            <a-button block @click.stop="navigateTo(`/appointment/${doctor.username}`)">
+              预约挂号
+            </a-button>
           </div>
         </div>
       </div>
@@ -348,6 +357,9 @@ const navigateTo = (path: string) => {
 }
 
 .room-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding: 0 24px 24px;
 }
 
